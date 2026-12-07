@@ -3,174 +3,192 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Outsiders, Power, and Collective Survival Across African Sci-Fi | Ender Goodman (SLC 105)</title>
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Interactive comparative archive of Modules 1–4 for SLC 105: African Sci-Fi by Ender Goodman (Arizona State University, Prof. Isaac Joslin).">
+  <title>Outsiders, Power, and Collective Survival Across African Sci-Fi | Ender Goodman</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
   <header class="site-nav">
     <div class="nav-inner">
-      <div class="brand">
+      <a class="brand" href="#main-content">
         <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <circle cx="20" cy="20" r="18" stroke="#e0a94f" stroke-width="1.6"/>
-          <polygon points="20,5 33,20 20,35 7,20" stroke="#d96b43" stroke-width="1.5" fill="rgba(224,169,79,0.08)"/>
-          <circle cx="20" cy="20" r="4.5" fill="#3ca3a0"/>
+          <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/>
+          <polygon points="20,5 33,20 20,35 7,20" stroke="#df7048" stroke-width="1.6" fill="rgba(226,168,75,0.1)"/>
+          <circle cx="20" cy="20" r="4.5" fill="#3da8a4"/>
         </svg>
-        <div>
+        <span>
           <span class="brand-title">Outsiders, Power &amp; Collective Survival</span>
           <span class="brand-sub">Ender Goodman · SLC 105: African Sci-Fi · Prof. Isaac Joslin</span>
-        </div>
+        </span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Page sections">
+          <a href="#pathways">Pathways (17)</a>
+          <a href="#theory">Theory (4)</a>
+          <a href="#comparator">Compare Side by Side</a>
+          <a href="#modules">Modules 1–4</a>
+          <a href="#bibliography">Works Cited (21)</a>
+        </nav>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between dark and light reading themes">
+          <span aria-hidden="true">◐</span>
+          <span id="theme-toggle-label">Light mode</span>
+        </button>
       </div>
-      <nav class="nav-links" aria-label="Primary sections">
-        <a href="#pathways">Three Pathways</a>
-        <a href="#theory">Theoretical Basis</a>
-        <a href="#comparator">Side-by-Side Comparator</a>
-        <a href="#modules">Modules 1–4 Map</a>
-        <a href="#bibliography">Works Cited (21)</a>
-      </nav>
     </div>
   </header>
 
-  <main>
-    <!-- Hero & Hypothesis Evolution -->
-    <section class="hero" id="top">
-      <div class="container hero-grid">
-        <div>
+  <main id="main-content">
+    <!-- Hero & Visible 3-Step Research Progression -->
+    <section class="hero" aria-labelledby="page-title">
+      <div class="container">
+        <div class="hero-intro">
           <span class="eyebrow">SLC 105 Final Project (Option B) · Modules 1–4 Comparative Archive</span>
-          <h1>Outsiders, Power, and Collective Survival Across African Sci-Fi</h1>
+          <h1 id="page-title">Outsiders, power, and collective survival across African sci-fi</h1>
           <p class="hero-lead">
-            Expanding my midterm research on Octavia E. Butler’s “Amnesty,” Derrick Bell’s “The Space Traders,” and Emmanuel Dongala’s “Jazz and Palm Wine,” this interactive website traces seventeen primary stories and films alongside four theoretical anchors from Modules 1–4. Rather than forcing these works onto a single linear timeline of technological “progress,” visitors can move across three thematic pathways and compare texts side by side.
+            Building on slides 6–9 of my midterm presentation (“Amnesty,” “The Space Traders,” and “Jazz and Palm Wine”), this site connects seventeen stories and one short film from Modules 1–4. Instead of putting them on one straight timeline of machine “progress,” I grouped them into three connected pathways so you can compare how power and survival actually work across the course.
           </p>
-          <div class="thesis-box">
-            <span class="thesis-label">Central Thesis</span>
+
+          <div class="thesis-callout">
+            <span class="thesis-label">Main argument</span>
             <p>
-              While outsider invasions and colonial regimes in African speculative narratives expose violent histories of extraction, reading across Modules 1–4 reveals that survival hinges less on matching superior weaponry than on resisting internal hierarchy, surveillance, and cultural erasure. Africanfuturist works reject domination and assimilation in favor of cultural solidarity, living ancestral memory, and collective refusal of oppressive power.
+              While outside invasions and colonial rule expose violent histories of extraction, reading across Modules 1–4 shows that survival depends less on matching an invader’s weapons than on resisting internal hierarchy, surveillance, and cultural erasure. Across these works, communities endure through shared culture, living ancestral memory, caring for nature, and refusing unjust power together.
             </p>
           </div>
+
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#pathways">Explore the 3 Pathways</a>
-            <a class="btn btn-secondary" href="#comparator">Compare Stories Side by Side</a>
+            <a class="btn btn-primary" href="#pathways">Browse the 3 pathways</a>
+            <a class="btn btn-secondary" href="#comparator">Compare two works side by side</a>
           </div>
         </div>
 
-        <aside class="hypothesis-panel" aria-label="Evolution of research hypothesis">
-          <span class="eyebrow">From Midterm Slides 6–9 to Final Project</span>
-          <div class="hyp-tabs" id="hyp-tabs" role="tablist"></div>
-          <div id="hyp-content"></div>
-        </aside>
+        <h2 class="arc-heading">How my argument changed from Module 1 to Module 4</h2>
+        <ol class="arc-grid" id="arc-grid"></ol>
       </div>
     </section>
 
-    <!-- Three Interactive Pathways -->
-    <section id="pathways">
+    <!-- Three Pathways & Filterable 17-Work Archive -->
+    <section class="section-block" id="pathways" aria-labelledby="pathways-heading">
       <div class="container">
-        <span class="eyebrow">Interactive Archive · 17 Primary Stories &amp; Film</span>
-        <h2 class="section-title">Three Pathways Across Modules 1–4</h2>
+        <span class="eyebrow">Primary Archive · 17 Stories &amp; Short Film</span>
+        <h2 class="section-title" id="pathways-heading">Three pathways across Modules 1–4</h2>
         <p class="section-lead">
-          Click any pathway card below, or combine pathway, module, and keyword filters, to inspect how foreign extraction, internal surveillance, and grassroots solidarity connect across the syllabus.
+          Select a pathway card below, filter by module, or search by author or topic. Every card also lets you open my full close-reading notes or load that work straight into Side A or Side B of the comparator.
         </p>
 
         <div class="pathway-overview-grid" id="pathway-banners"></div>
 
         <div class="controls-bar">
-          <div class="filter-group" role="group" aria-label="Pathway filter">
+          <div class="filter-group" role="group" aria-label="Filter by pathway">
             <span class="filter-label">Pathway:</span>
-            <button class="chip-btn active" data-pw-chip="all" type="button">All Pathways</button>
-            <button class="chip-btn" data-pw-chip="p1" type="button">1 · Borders &amp; Extraction</button>
-            <button class="chip-btn" data-pw-chip="p2" type="button">2 · Surveillance &amp; Internal Power</button>
-            <button class="chip-btn" data-pw-chip="p3" type="button">3 · Solidarity &amp; Refusal</button>
+            <button class="chip-btn active" aria-pressed="true" data-pw-chip="all" type="button">All pathways</button>
+            <button class="chip-btn" aria-pressed="false" data-pw-chip="p1" type="button">1 · Borders &amp; Extraction</button>
+            <button class="chip-btn" aria-pressed="false" data-pw-chip="p2" type="button">2 · Surveillance &amp; Control</button>
+            <button class="chip-btn" aria-pressed="false" data-pw-chip="p3" type="button">3 · Solidarity &amp; Refusal</button>
           </div>
 
-          <div class="filter-group" role="group" aria-label="Module filter">
+          <div class="filter-group" role="group" aria-label="Filter by course module">
             <span class="filter-label">Module:</span>
-            <button class="chip-btn active" data-mod-chip="all" type="button">All (1–4)</button>
-            <button class="chip-btn" data-mod-chip="1" type="button">Mod 1</button>
-            <button class="chip-btn" data-mod-chip="2" type="button">Mod 2</button>
-            <button class="chip-btn" data-mod-chip="3" type="button">Mod 3</button>
-            <button class="chip-btn" data-mod-chip="4" type="button">Mod 4</button>
+            <button class="chip-btn active" aria-pressed="true" data-mod-chip="all" type="button">All (1–4)</button>
+            <button class="chip-btn" aria-pressed="false" data-mod-chip="1" type="button">Mod 1</button>
+            <button class="chip-btn" aria-pressed="false" data-mod-chip="2" type="button">Mod 2</button>
+            <button class="chip-btn" aria-pressed="false" data-mod-chip="3" type="button">Mod 3</button>
+            <button class="chip-btn" aria-pressed="false" data-mod-chip="4" type="button">Mod 4</button>
           </div>
 
           <input
             id="work-search"
             class="search-input"
             type="search"
-            placeholder="Search author, title, motif, quote..."
-            aria-label="Search course works"
+            placeholder="Search title, author, scene..."
+            aria-label="Search course works by title, author, or scene"
           >
         </div>
 
-        <p id="works-count" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin: 0 0 1rem;"></p>
+        <div class="status-bar" aria-live="polite">
+          <span class="status-count" id="works-count"></span>
+          <button class="reset-btn" id="reset-filters-btn" type="button" hidden>Reset filters</button>
+        </div>
+
         <div class="works-grid" id="works-grid"></div>
       </div>
     </section>
 
-    <!-- Theoretical Basis -->
-    <section id="theory">
+    <!-- Theoretical Lenses -->
+    <section class="section-block section-alt" id="theory" aria-labelledby="theory-heading">
       <div class="container">
-        <span class="eyebrow">Scholarly Grounding · 4 Secondary Frameworks</span>
-        <h2 class="section-title">Theoretical Basis: Invasion, Afrotopia, Time, and Myth-Science</h2>
+        <span class="eyebrow">Scholarly Frameworks · 4 Secondary Sources</span>
+        <h2 class="section-title" id="theory-heading">Four critical lenses behind the website</h2>
         <p class="section-lead">
-          Select any of the four critical frameworks below to see how it shapes my argument and automatically highlight the primary works in the archive above that engage that theory directly.
+          Click any of the four theorists below to see how their research shaped my argument and highlight the primary stories in the archive above that connect directly to their ideas.
         </p>
 
         <div class="theory-grid" id="theory-cards"></div>
-        <div class="theory-detail-box" id="theory-detail"></div>
+        <div class="theory-detail-box" id="theory-detail" aria-live="polite"></div>
       </div>
     </section>
 
     <!-- Side-by-Side Comparator -->
-    <section id="comparator">
+    <section class="section-block" id="comparator" aria-labelledby="comparator-heading">
       <div class="container">
-        <span class="eyebrow">Interactive Analytical Tool</span>
-        <h2 class="section-title">Side-by-Side Text &amp; Film Comparator</h2>
+        <span class="eyebrow">Side-by-Side Comparison</span>
+        <h2 class="section-title" id="comparator-heading">Compare any two course works head to head</h2>
         <p class="section-lead">
-          Pick one of the six curated pairings below, or choose any two works from Modules 1–4, to compare how they represent power, technology, vulnerability, and collective survival.
+          Start with one of the six pairings below that stood out most in my research, or pick any two works from Modules 1–4 to compare who holds power, how technology or magic is used, and how people survive.
         </p>
 
-        <div class="preset-pairings" id="preset-pairings"></div>
+        <div class="preset-pairings" id="preset-pairings" role="group" aria-label="Suggested story pairings"></div>
 
-        <div class="comparator-selectors">
-          <div class="select-box">
-            <label for="comp-select-left">First Work (Left Column)</label>
+        <div class="comparator-controls">
+          <div class="picker-card">
+            <label for="comp-select-left">Side A (left column)</label>
             <select id="comp-select-left"></select>
           </div>
-          <div class="vs-badge" aria-hidden="true">VS</div>
-          <div class="select-box">
-            <label for="comp-select-right">Second Work (Right Column)</label>
+
+          <button class="swap-btn" id="swap-comp-btn" type="button" aria-label="Swap Side A and Side B works">
+            ⇄ Swap sides
+          </button>
+
+          <div class="picker-card">
+            <label for="comp-select-right">Side B (right column)</label>
             <select id="comp-select-right"></select>
           </div>
         </div>
 
-        <div class="comparison-table" id="comparison-table"></div>
-        <div class="comp-synthesis" id="comparison-synthesis"></div>
+        <div class="comp-synthesis" id="comparison-synthesis" aria-live="polite"></div>
+        <div class="table-scroll" id="comparison-table-wrap" tabindex="0"></div>
       </div>
     </section>
 
     <!-- Module 1–4 Syllabus Progression -->
-    <section id="modules">
+    <section class="section-block section-alt" id="modules" aria-labelledby="modules-heading">
       <div class="container">
-        <span class="eyebrow">Course Architecture · Modules 1–4</span>
-        <h2 class="section-title">How the Argument Builds Across the Semester</h2>
+        <span class="eyebrow">Course Structure · Modules 1–4</span>
+        <h2 class="section-title" id="modules-heading">How the readings build from Module 1 to Module 4</h2>
         <p class="section-lead">
-          Color-coded by primary pathway (<span style="color:#d96b43; font-weight:600;">Terracotta = Extraction</span>, <span style="color:#e0a94f; font-weight:600;">Gold = Internal Surveillance</span>, <span style="color:#3ca3a0; font-weight:600;">Teal = Cultural Solidarity</span>). Click any work to open its close-reading notes.
+          Each work is color-coded by its main pathway: terracotta for borders and extraction, gold for internal surveillance, and teal for solidarity and refusal. Click any title to open its close-reading notes.
         </p>
         <div class="matrix-grid" id="module-matrix"></div>
       </div>
     </section>
 
     <!-- MLA Works Cited -->
-    <section id="bibliography">
+    <section class="section-block" id="bibliography" aria-labelledby="bib-heading">
       <div class="container">
         <span class="eyebrow">MLA 9th Edition Bibliography</span>
-        <h2 class="section-title">Works Cited (21 Course &amp; Scholarly Sources)</h2>
+        <h2 class="section-title" id="bib-heading">Works cited (21 primary and scholarly sources)</h2>
         <div class="controls-bar" style="margin-bottom: 1.25rem;">
-          <div class="filter-group">
+          <div class="filter-group" role="group" aria-label="Filter bibliography">
             <span class="filter-label">Show:</span>
-            <button class="chip-btn active" data-bib-chip="all" type="button">All Sources (21)</button>
-            <button class="chip-btn" data-bib-chip="primary" type="button">Primary Literature &amp; Film (17)</button>
-            <button class="chip-btn" data-bib-chip="theory" type="button">Secondary Theory (4)</button>
+            <button class="chip-btn active" aria-pressed="true" data-bib-chip="all" type="button">All sources (21)</button>
+            <button class="chip-btn" aria-pressed="false" data-bib-chip="primary" type="button">Primary stories &amp; film (17)</button>
+            <button class="chip-btn" aria-pressed="false" data-bib-chip="theory" type="button">Scholarly articles &amp; books (4)</button>
           </div>
         </div>
         <div class="bib-list" id="bib-list"></div>
@@ -184,15 +202,15 @@
         <strong>Ender Goodman</strong> · SLC 105: African Sci-Fi · Professor Isaac Joslin · Arizona State University (Fall 2026)
       </div>
       <div>
-        Option B Creative Project — Paired with Three-Page Scholarly Manifesto
+        Option B Creative Project · Paired with Three-Page Scholarly Manifesto
       </div>
     </div>
   </footer>
 
   <!-- Close-Reading Modal -->
-  <div class="modal-backdrop" id="work-modal" role="dialog" aria-modal="true" aria-labelledby="modal-body">
+  <div class="modal-backdrop" id="work-modal" role="dialog" aria-modal="true" aria-labelledby="modal-work-title">
     <div class="modal-dialog">
-      <button class="modal-close" id="modal-close-btn" type="button" aria-label="Close modal">&times;</button>
+      <button class="modal-close" id="modal-close-btn" type="button" aria-label="Close close-reading notes">&times;</button>
       <div id="modal-body"></div>
     </div>
   </div>

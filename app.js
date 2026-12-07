@@ -1,11 +1,10 @@
 /* Interactive Controller — SLC 105 Final Project (Option B)
-   Author: Ender Goodman */
+   Author: Ender Goodman | Built on the 10-Source Web Design & UI/UX Playbook */
 
 (function () {
   const DATA = window.SLC105_DATA;
 
   const state = {
-    hypStage: "initial",
     pathwayFilter: "all",
     moduleFilter: "all",
     searchQuery: "",
@@ -13,13 +12,20 @@
     compLeft: "day-they-came",
     compRight: "moom",
     compSynthesis: DATA.presetPairings[0].synthesis,
-    bibFilter: "all"
+    bibFilter: "all",
+    lastFocusedEl: null
   };
 
-  const pathwayLabels = {
+  const pathwayShort = {
     p1: "Pathway 1 · Borders & Extraction",
-    p2: "Pathway 2 · Surveillance & Internal Power",
+    p2: "Pathway 2 · Surveillance & Internal Control",
     p3: "Pathway 3 · Solidarity, Memory & Refusal"
+  };
+
+  const accentByPathway = {
+    p1: "var(--p1-color)",
+    p2: "var(--p2-color)",
+    p3: "var(--p3-color)"
   };
 
   function escapeHtml(str) {
@@ -30,46 +36,54 @@
       .replace(/"/g, "&quot;");
   }
 
-  /* 1. Hypothesis Evolution Tabs */
-  function renderHypothesis() {
-    const tabsEl = document.getElementById("hyp-tabs");
-    const contentEl = document.getElementById("hyp-content");
-    const active = DATA.hypothesisStages.find((s) => s.id === state.hypStage) || DATA.hypothesisStages[0];
+  /* Theme Initialization & Toggle (web.dev Color Scheme + Persistence) */
+  function initTheme() {
+    const saved = localStorage.getItem("slc105_theme");
+    const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+    const initial = saved || (prefersLight ? "light" : "dark");
+    applyTheme(initial);
 
-    tabsEl.innerHTML = DATA.hypothesisStages
-      .map(
-        (s) =>
-          `<button class="hyp-tab ${s.id === active.id ? "active" : ""}" data-hyp="${s.id}" type="button">${escapeHtml(
-            s.tabLabel
-          )}</button>`
-      )
-      .join("");
-
-    contentEl.innerHTML = `
-      <h3 class="hyp-stage-title">${escapeHtml(active.title)}</h3>
-      <p class="hyp-stage-body">${escapeHtml(active.body)}</p>
-      <div class="hyp-metrics">
-        ${active.metrics
-          .map(
-            (m) => `
-          <div class="metric-chip">
-            <span class="metric-num">${escapeHtml(m.num)}</span>
-            <span class="metric-lbl">${escapeHtml(m.lbl)}</span>
-          </div>`
-          )
-          .join("")}
-      </div>
-    `;
-
-    tabsEl.querySelectorAll("[data-hyp]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.hypStage = btn.getAttribute("data-hyp");
-        renderHypothesis();
-      });
+    const toggleBtn = document.getElementById("theme-toggle");
+    toggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      const next = current === "light" ? "dark" : "light";
+      applyTheme(next);
+      localStorage.setItem("slc105_theme", next);
     });
   }
 
-  /* 2. Pathway Overview Banners */
+  function applyTheme(mode) {
+    if (mode === "light") {
+      document.documentElement.setAttribute("data-theme", "light");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    const labelEl = document.getElementById("theme-toggle-label");
+    if (labelEl) {
+      labelEl.textContent = mode === "light" ? "Dark mode" : "Light mode";
+    }
+  }
+
+  /* 1. Visible 3-Step Research Arc (Replaces Hidden Tabs per GOV.UK Guidance) */
+  function renderResearchArc() {
+    const gridEl = document.getElementById("arc-grid");
+    gridEl.innerHTML = DATA.researchArc
+      .map(
+        (item) => `
+        <li class="arc-card">
+          <div>
+            <span class="arc-step">${escapeHtml(item.step)}</span>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.body)}</p>
+          </div>
+          <div class="arc-stat">${escapeHtml(item.stat)}</div>
+        </li>
+      `
+      )
+      .join("");
+  }
+
+  /* 2. Pathway Overview Cards */
   function renderPathwayBanners() {
     const container = document.getElementById("pathway-banners");
     container.innerHTML = DATA.pathways
@@ -77,11 +91,17 @@
         const count = DATA.works.filter((w) => w.pathways.includes(pw.id)).length;
         const isActive = state.pathwayFilter === pw.id;
         return `
-          <button class="pathway-banner ${isActive ? "active" : ""}" style="--banner-color: ${pw.color}" data-pw="${pw.id}" type="button">
+          <button
+            class="pathway-banner"
+            style="--banner-color: ${pw.colorVar}"
+            data-pw="${pw.id}"
+            aria-pressed="${isActive}"
+            type="button"
+          >
             <span class="pw-tag">${escapeHtml(pw.number)} · ${escapeHtml(pw.modules)}</span>
             <h3>${escapeHtml(pw.title)}</h3>
             <p>${escapeHtml(pw.summary)}</p>
-            <span class="pw-count">${count} course works → Click to filter</span>
+            <span class="pw-cta">${isActive ? "Showing this pathway (click to show all)" : `Filter to ${count} works →`}</span>
           </button>
         `;
       })
@@ -100,17 +120,22 @@
 
   function syncFilterChips() {
     document.querySelectorAll("[data-pw-chip]").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-pw-chip") === state.pathwayFilter);
+      const active = b.getAttribute("data-pw-chip") === state.pathwayFilter;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
     });
     document.querySelectorAll("[data-mod-chip]").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-mod-chip") === String(state.moduleFilter));
+      const active = b.getAttribute("data-mod-chip") === String(state.moduleFilter);
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
     });
   }
 
-  /* 3. Works Grid */
+  /* 3. Primary Works Grid + Law of Locality Actions */
   function renderWorksGrid() {
     const grid = document.getElementById("works-grid");
     const countEl = document.getElementById("works-count");
+    const resetBtn = document.getElementById("reset-filters-btn");
     const q = state.searchQuery.trim().toLowerCase();
     const activeTheoryObj = DATA.theorists.find((t) => t.id === state.activeTheory);
     const highlightedIds = new Set(activeTheoryObj ? activeTheoryObj.linkedWorks : []);
@@ -125,42 +150,66 @@
       return true;
     });
 
-    countEl.textContent = `Showing ${filtered.length} of ${DATA.works.length} primary works (Modules 1–4)`;
+    const isFiltered = state.pathwayFilter !== "all" || state.moduleFilter !== "all" || q.length > 0;
+    resetBtn.hidden = !isFiltered;
+
+    const filterParts = [];
+    if (state.pathwayFilter !== "all") filterParts.push(pathwayShort[state.pathwayFilter]);
+    if (state.moduleFilter !== "all") filterParts.push(`Module ${state.moduleFilter}`);
+    if (q) filterParts.push(`“${state.searchQuery.trim()}”`);
+
+    countEl.textContent =
+      `Showing ${filtered.length} of ${DATA.works.length} works` +
+      (filterParts.length ? ` · Filtered by ${filterParts.join(", ")}` : " across Modules 1–4");
 
     if (!filtered.length) {
-      grid.innerHTML = `<div class="select-box" style="grid-column: 1 / -1;">No works matched your current filter. Click <strong>All Pathways</strong> or clear the search box to reset.</div>`;
+      grid.innerHTML = `
+        <div class="thesis-callout" style="grid-column: 1 / -1;">
+          <p><strong>No works matched that filter combination.</strong> Try clearing your search box or click <em>Reset filters</em> above to see all 17 works again.</p>
+        </div>
+      `;
       return;
     }
 
     grid.innerHTML = filtered
       .map((w) => {
-        const badges = w.pathways
+        const primaryPw = w.pathways[0];
+        const cardAccent = accentByPathway[primaryPw] || "var(--accent-primary)";
+        const tagsHtml = w.pathways
           .map(
             (pid) =>
-              `<span class="badge-pathway badge-${pid}">${escapeHtml(
+              `<span class="status-tag tag-${pid}">${escapeHtml(
                 pid === "p1" ? "Pathway 1" : pid === "p2" ? "Pathway 2" : "Pathway 3"
               )}</span>`
           )
-          .join(" ");
-        const isHighlighted = highlightedIds.has(w.id);
+          .join("");
+
+        const isLeft = state.compLeft === w.id;
+        const isRight = state.compRight === w.id;
+        const isTheoryMatch = highlightedIds.has(w.id);
 
         return `
-          <article class="work-card ${isHighlighted ? "theory-highlighted" : ""}">
+          <article class="work-card ${isTheoryMatch ? "theory-match" : ""}" style="--card-accent: ${cardAccent}">
             <div>
               <div class="card-meta-top">
-                <div>${badges}</div>
-                <span class="badge-module">Module ${w.module} · ${escapeHtml(w.medium)}</span>
+                <div class="tag-group">${tagsHtml}</div>
+                <span class="meta-module">Module ${w.module} · ${escapeHtml(w.medium)}</span>
               </div>
               <h3>${escapeHtml(w.title)}</h3>
-              <p class="work-author">${escapeHtml(w.author)} (${w.year})</p>
+              <p class="work-byline">${escapeHtml(w.author)} (${w.year})</p>
               <p class="work-summary">${escapeHtml(w.summary)}</p>
-              <div class="work-citation-pill">
-                <strong>Key Evidence (${escapeHtml(w.pageCite)}):</strong> ${escapeHtml(w.evidence)}
+              <div class="evidence-box">
+                <strong>Evidence (${escapeHtml(w.pageCite)}):</strong> ${escapeHtml(w.evidence)}
               </div>
             </div>
-            <div class="card-footer">
-              <button class="link-btn" data-open-modal="${w.id}" type="button">Close Reading</button>
-              <button class="link-btn" data-send-compare="${w.id}" type="button">Load in Comparator</button>
+            <div class="card-actions">
+              <button class="card-btn" data-open-modal="${w.id}" type="button">Read full notes</button>
+              <button class="card-btn ${isLeft ? "is-selected" : ""}" data-set-side="left" data-work-id="${w.id}" type="button">
+                ${isLeft ? "✓ In Side A" : "Compare: Side A"}
+              </button>
+              <button class="card-btn ${isRight ? "is-selected" : ""}" data-set-side="right" data-work-id="${w.id}" type="button">
+                ${isRight ? "✓ In Side B" : "Compare: Side B"}
+              </button>
             </div>
           </article>
         `;
@@ -168,21 +217,32 @@
       .join("");
 
     grid.querySelectorAll("[data-open-modal]").forEach((btn) => {
-      btn.addEventListener("click", () => openWorkModal(btn.getAttribute("data-open-modal")));
+      btn.addEventListener("click", () => openWorkModal(btn.getAttribute("data-open-modal"), btn));
     });
 
-    grid.querySelectorAll("[data-send-compare]").forEach((btn) => {
+    grid.querySelectorAll("[data-set-side]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-send-compare");
-        if (state.compLeft !== id) {
-          state.compRight = state.compLeft;
-          state.compLeft = id;
-        }
-        state.compSynthesis = buildDynamicSynthesis(state.compLeft, state.compRight);
-        renderComparator();
-        document.getElementById("comparator").scrollIntoView({ behavior: "smooth" });
+        const side = btn.getAttribute("data-set-side");
+        const wid = btn.getAttribute("data-work-id");
+        setComparisonWork(side, wid, true);
       });
     });
+  }
+
+  function setComparisonWork(side, workId, scrollToComp) {
+    if (side === "left") {
+      if (state.compRight === workId) state.compRight = state.compLeft;
+      state.compLeft = workId;
+    } else {
+      if (state.compLeft === workId) state.compLeft = state.compRight;
+      state.compRight = workId;
+    }
+    state.compSynthesis = buildDynamicSynthesis(state.compLeft, state.compRight);
+    renderWorksGrid();
+    renderComparator();
+    if (scrollToComp) {
+      document.getElementById("comparator").scrollIntoView({ behavior: "smooth" });
+    }
   }
 
   /* 4. Theoretical Lenses */
@@ -194,9 +254,14 @@
     cardsEl.innerHTML = DATA.theorists
       .map(
         (t) => `
-        <button class="theory-card ${t.id === active.id ? "active" : ""}" data-theory="${t.id}" type="button">
-          <span class="th-cite">${escapeHtml(t.citation)}</span>
-          <h3>${escapeHtml(t.name)} — ${escapeHtml(t.concept)}</h3>
+        <button
+          class="theory-card"
+          data-theory="${t.id}"
+          aria-pressed="${t.id === active.id}"
+          type="button"
+        >
+          <span class="theory-cite">${escapeHtml(t.citation)}</span>
+          <h3>${escapeHtml(t.name)}: ${escapeHtml(t.concept)}</h3>
           <p>${escapeHtml(t.shortDesc)}</p>
         </button>
       `
@@ -217,17 +282,17 @@
     detailEl.innerHTML = `
       <div class="theory-detail-grid">
         <div>
-          <span class="eyebrow">Active Theoretical Lens · ${escapeHtml(active.citation)}</span>
-          <h3 style="font-family: var(--font-serif); margin: 0 0 0.55rem; font-size: 1.3rem;">${escapeHtml(
+          <span class="eyebrow">Selected lens · ${escapeHtml(active.citation)}</span>
+          <h3 style="font-family: var(--font-serif); margin: 0 0 0.5rem; font-size: 1.25rem;">${escapeHtml(
             active.name
-          )}: ${escapeHtml(active.concept)}</h3>
-          <p style="margin: 0; color: var(--text-secondary); font-size: 0.95rem;">${escapeHtml(active.fullAnalysis)}</p>
+          )} on ${escapeHtml(active.concept.toLowerCase())}</h3>
+          <p style="color: var(--text-secondary);">${escapeHtml(active.fullAnalysis)}</p>
         </div>
         <div>
-          <span class="filter-label" style="display:block; margin-bottom:0.45rem;">Primary Works Illuminated by ${escapeHtml(
-            active.name
-          )} (also highlighted in gold above):</span>
-          <div class="theory-linked-pills">${linkedButtons}</div>
+          <span class="filter-label" style="display:block; margin-bottom: 0.4rem;">
+            Stories connected to ${escapeHtml(active.name)} (outlined in gold in the archive above):
+          </span>
+          <div class="linked-work-pills">${linkedButtons}</div>
         </div>
       </div>
     `;
@@ -241,11 +306,11 @@
     });
 
     detailEl.querySelectorAll("[data-open-modal]").forEach((btn) => {
-      btn.addEventListener("click", () => openWorkModal(btn.getAttribute("data-open-modal")));
+      btn.addEventListener("click", () => openWorkModal(btn.getAttribute("data-open-modal"), btn));
     });
   }
 
-  /* 5. Side-by-Side Comparator */
+  /* 5. Side-by-Side Comparator — Real Semantic <table> (GOV.UK + MDN) */
   function buildDynamicSynthesis(leftId, rightId) {
     const preset = DATA.presetPairings.find(
       (p) => (p.left === leftId && p.right === rightId) || (p.left === rightId && p.right === leftId)
@@ -256,14 +321,14 @@
     const b = DATA.works.find((w) => w.id === rightId);
     if (!a || !b) return "";
 
-    return `Comparing ${a.title} (Module ${a.module}) alongside ${b.title} (Module ${b.module}) highlights how power operates across scales: while ${a.author} focuses on ${a.threatType.toLowerCase()}, ${b.author} examines ${b.threatType.toLowerCase()} Together, they reinforce that survival relies on ${b.survivalMode.toLowerCase()}`;
+    return `Putting ${a.title} (Module ${a.module}) next to ${b.title} (Module ${b.module}) shows how power shifts shape across the syllabus: ${a.author} focuses on ${a.threatType.charAt(0).toLowerCase() + a.threatType.slice(1)} Meanwhile, ${b.author} highlights ${b.threatType.charAt(0).toLowerCase() + b.threatType.slice(1)} Read together, both works point back to survival through community trust, memory, and refusing to copy oppressive rulers.`;
   }
 
   function renderComparator() {
     const presetsEl = document.getElementById("preset-pairings");
     const leftSel = document.getElementById("comp-select-left");
     const rightSel = document.getElementById("comp-select-right");
-    const tableEl = document.getElementById("comparison-table");
+    const tableWrap = document.getElementById("comparison-table-wrap");
     const synthEl = document.getElementById("comparison-synthesis");
 
     presetsEl.innerHTML = DATA.presetPairings
@@ -271,7 +336,7 @@
         const isCurrent =
           (p.left === state.compLeft && p.right === state.compRight) ||
           (p.left === state.compRight && p.right === state.compLeft);
-        return `<button class="chip-btn ${isCurrent ? "active" : ""}" data-preset="${idx}" type="button">${escapeHtml(
+        return `<button class="chip-btn ${isCurrent ? "active" : ""}" aria-pressed="${isCurrent}" data-preset="${idx}" type="button">${escapeHtml(
           p.label
         )}</button>`;
       })
@@ -283,7 +348,7 @@
           (w) =>
             `<option value="${w.id}" ${w.id === selectedId ? "selected" : ""}>Module ${w.module} · ${escapeHtml(
               w.title
-            )} — ${escapeHtml(w.author)}</option>`
+            )} (${escapeHtml(w.author)})</option>`
         )
         .join("");
 
@@ -293,62 +358,65 @@
     const leftWork = DATA.works.find((w) => w.id === state.compLeft) || DATA.works[0];
     const rightWork = DATA.works.find((w) => w.id === state.compRight) || DATA.works[1];
 
-    const rows = [
-      {
-        dim: "Work & Pathway",
-        l: `<strong>${escapeHtml(leftWork.title)}</strong> (${leftWork.year})<br><span style="color:var(--accent-gold)">${escapeHtml(
-          leftWork.author
-        )} · Module ${leftWork.module} (${escapeHtml(leftWork.medium)})</span><br><small>${leftWork.pathways
-          .map((p) => pathwayLabels[p])
-          .join(" + ")}</small>`,
-        r: `<strong>${escapeHtml(rightWork.title)}</strong> (${rightWork.year})<br><span style="color:var(--accent-gold)">${escapeHtml(
-          rightWork.author
-        )} · Module ${rightWork.module} (${escapeHtml(rightWork.medium)})</span><br><small>${rightWork.pathways
-          .map((p) => pathwayLabels[p])
-          .join(" + ")}</small>`
-      },
-      {
-        dim: "Structure of Power / Threat",
-        l: escapeHtml(leftWork.threatType),
-        r: escapeHtml(rightWork.threatType)
-      },
-      {
-        dim: "Science, Tech & Speculative Device",
-        l: escapeHtml(leftWork.techRole),
-        r: escapeHtml(rightWork.techRole)
-      },
-      {
-        dim: "Impact on the Vulnerable",
-        l: escapeHtml(leftWork.vulnerableImpact),
-        r: escapeHtml(rightWork.vulnerableImpact)
-      },
-      {
-        dim: "Mode of Survival & Refusal",
-        l: escapeHtml(leftWork.survivalMode),
-        r: escapeHtml(rightWork.survivalMode)
-      },
-      {
-        dim: "Close-Reading Evidence",
-        l: `<em>(${escapeHtml(leftWork.pageCite)})</em> — ${escapeHtml(leftWork.evidence)}`,
-        r: `<em>(${escapeHtml(rightWork.pageCite)})</em> — ${escapeHtml(rightWork.evidence)}`
-      }
-    ];
+    synthEl.innerHTML = `
+      <span class="thesis-label">Why this pairing matters</span>
+      <p>${escapeHtml(state.compSynthesis || buildDynamicSynthesis(leftWork.id, rightWork.id))}</p>
+    `;
 
-    tableEl.innerHTML = rows
-      .map(
-        (row, idx) => `
-        <div class="comp-row ${idx === 0 ? "comp-row-header" : ""}">
-          <div class="comp-dim">${row.dim}</div>
-          <div class="comp-cell">${row.l}</div>
-          <div class="comp-cell">${row.r}</div>
-        </div>
-      `
-      )
-      .join("");
-
-    synthEl.innerHTML = `<strong>Comparative Takeaway:</strong> ${escapeHtml(
-      state.compSynthesis || buildDynamicSynthesis(leftWork.id, rightWork.id)
-    )}`;
+    tableWrap.innerHTML = `
+      <table class="comp-table">
+        <caption>Side-by-side comparison of ${escapeHtml(leftWork.title)} and ${escapeHtml(rightWork.title)}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Comparison point</th>
+            <th scope="col">
+              Side A: ${escapeHtml(leftWork.title)} (${leftWork.year})<br>
+              <span style="font-family: var(--font-sans); font-size: 0.84rem; font-weight: 500; color: var(--accent-primary);">
+                ${escapeHtml(leftWork.author)} · Module ${leftWork.module} · ${escapeHtml(leftWork.medium)}
+              </span>
+            </th>
+            <th scope="col">
+              Side B: ${escapeHtml(rightWork.title)} (${rightWork.year})<br>
+              <span style="font-family: var(--font-sans); font-size: 0.84rem; font-weight: 500; color: var(--accent-primary);">
+                ${escapeHtml(rightWork.author)} · Module ${rightWork.module} · ${escapeHtml(rightWork.medium)}
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Pathway in my project</th>
+            <td>${escapeHtml(leftWork.pathways.map((p) => pathwayShort[p]).join(" + "))}</td>
+            <td>${escapeHtml(rightWork.pathways.map((p) => pathwayShort[p]).join(" + "))}</td>
+          </tr>
+          <tr>
+            <th scope="row">Who holds power &amp; what the threat is</th>
+            <td>${escapeHtml(leftWork.threatType)}</td>
+            <td>${escapeHtml(rightWork.threatType)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Role of tech, science, or magic</th>
+            <td>${escapeHtml(leftWork.techRole)}</td>
+            <td>${escapeHtml(rightWork.techRole)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Who pays the cost</th>
+            <td>${escapeHtml(leftWork.vulnerableImpact)}</td>
+            <td>${escapeHtml(rightWork.vulnerableImpact)}</td>
+          </tr>
+          <tr>
+            <th scope="row">How people survive or push back</th>
+            <td>${escapeHtml(leftWork.survivalMode)}</td>
+            <td>${escapeHtml(rightWork.survivalMode)}</td>
+          </tr>
+          <tr>
+            <th scope="row">Page-cited evidence</th>
+            <td><strong>(${escapeHtml(leftWork.pageCite)})</strong> ${escapeHtml(leftWork.evidence)}</td>
+            <td><strong>(${escapeHtml(rightWork.pageCite)})</strong> ${escapeHtml(rightWork.evidence)}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
 
     presetsEl.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -356,22 +424,21 @@
         state.compLeft = p.left;
         state.compRight = p.right;
         state.compSynthesis = p.synthesis;
+        renderWorksGrid();
         renderComparator();
       });
     });
   }
 
-  /* 6. Module 1–4 Progression Matrix */
+  /* 6. Module 1–4 Syllabus Progression Map */
   function renderModuleMatrix() {
     const matrixEl = document.getElementById("module-matrix");
     const moduleMeta = [
-      { m: 1, title: "Module 1", sub: "Industrialization, Colonialism & Alien Arrival" },
-      { m: 2, title: "Module 2", sub: "Afrofuturism, Ecology & Urban Futures" },
-      { m: 3, title: "Module 3", sub: "Africanfuturism & Indigenous Knowledge" },
-      { m: 4, title: "Module 4", sub: "Speculative Fictions & Transnationalism" }
+      { m: 1, title: "Module 1", sub: "Industrialization, colonialism, and alien arrival" },
+      { m: 2, title: "Module 2", sub: "Afrofuturism, oil extraction, and urban futures" },
+      { m: 3, title: "Module 3", sub: "Africanfuturism and indigenous knowledge" },
+      { m: 4, title: "Module 4", sub: "Transnationalism and engineered language" }
     ];
-
-    const colorMap = { p1: "#d96b43", p2: "#e0a94f", p3: "#3ca3a0" };
 
     matrixEl.innerHTML = moduleMeta
       .map((mod) => {
@@ -393,7 +460,7 @@
               .map(
                 (w) => `
               <button class="module-item-btn" style="--item-color: ${
-                colorMap[w.pathways[0]] || "#e0a94f"
+                accentByPathway[w.pathways[0]] || "var(--accent-primary)"
               }" data-open-modal="${w.id}" type="button">
                 <strong>${escapeHtml(w.title)}</strong>
                 <small>${escapeHtml(w.author)} · ${escapeHtml(w.pageCite)}</small>
@@ -402,13 +469,7 @@
               )
               .join("")}
             ${theoryItems
-              .map(
-                (th) => `
-              <div style="padding: 0.48rem 0.65rem; border: 1px dashed var(--border-strong); border-radius: 6px; font-size: 0.77rem; color: var(--accent-gold); margin-top: 0.45rem;">
-                Theory Anchor: ${escapeHtml(th)}
-              </div>
-            `
-              )
+              .map((th) => `<div class="theory-note-tag">Theory: ${escapeHtml(th)}</div>`)
               .join("")}
           </div>
         `;
@@ -416,7 +477,7 @@
       .join("");
 
     matrixEl.querySelectorAll("[data-open-modal]").forEach((btn) => {
-      btn.addEventListener("click", () => openWorkModal(btn.getAttribute("data-open-modal")));
+      btn.addEventListener("click", () => openWorkModal(btn.getAttribute("data-open-modal"), btn));
     });
   }
 
@@ -451,41 +512,108 @@
     });
   }
 
-  /* 8. Close-Reading Modal */
-  function openWorkModal(workId) {
+  /* 8. Accessible Close-Reading Modal with GOV.UK <dl> Summary List */
+  function openWorkModal(workId, triggerEl) {
     const w = DATA.works.find((x) => x.id === workId);
     if (!w) return;
+    state.lastFocusedEl = triggerEl || document.activeElement;
+
     const modal = document.getElementById("work-modal");
     const body = document.getElementById("modal-body");
 
     body.innerHTML = `
       <span class="eyebrow">Module ${w.module} · ${escapeHtml(w.medium)} · ${escapeHtml(w.pageCite)}</span>
-      <h2 style="font-family: var(--font-serif); margin: 0 0 0.25rem;">${escapeHtml(w.title)} (${w.year})</h2>
-      <p style="margin: 0 0 1rem; color: var(--accent-gold); font-weight: 600;">${escapeHtml(w.author)} · ${w.pathways
-      .map((p) => pathwayLabels[p])
-      .join(" & ")}</p>
+      <h2 id="modal-work-title" style="font-family: var(--font-serif); margin: 0 0 0.2rem; font-size: 1.55rem;">
+        ${escapeHtml(w.title)} (${w.year})
+      </h2>
+      <p style="color: var(--accent-primary); font-weight: 600; margin-bottom: 1rem;">
+        ${escapeHtml(w.author)} · ${escapeHtml(w.pathways.map((p) => pathwayShort[p]).join(" & "))}
+      </p>
 
-      <span class="modal-section-label">Core Narrative & Premise</span>
-      <p style="margin:0; color:var(--text-secondary);">${escapeHtml(w.summary)}</p>
+      <dl class="summary-list">
+        <div class="summary-row">
+          <dt>What happens</dt>
+          <dd>${escapeHtml(w.summary)}</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Key page evidence</dt>
+          <dd><strong>(${escapeHtml(w.pageCite)})</strong> ${escapeHtml(w.evidence)}</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Who holds power</dt>
+          <dd>${escapeHtml(w.threatType)}</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Tech or magic</dt>
+          <dd>${escapeHtml(w.techRole)}</dd>
+        </div>
+        <div class="summary-row">
+          <dt>Who pays the cost</dt>
+          <dd>${escapeHtml(w.vulnerableImpact)}</dd>
+        </div>
+        <div class="summary-row">
+          <dt>How people survive</dt>
+          <dd>${escapeHtml(w.survivalMode)}</dd>
+        </div>
+      </dl>
 
-      <span class="modal-section-label">Textual Evidence & Page Reference</span>
-      <p style="margin:0; color:var(--text-primary);">${escapeHtml(w.evidence)}</p>
-
-      <span class="modal-section-label">Structure of Power & Threat</span>
-      <p style="margin:0; color:var(--text-secondary);">${escapeHtml(w.threatType)}</p>
-
-      <span class="modal-section-label">Role of Technology / Speculative Form</span>
-      <p style="margin:0; color:var(--text-secondary);">${escapeHtml(w.techRole)}</p>
-
-      <span class="modal-section-label">Survival, Memory & Refusal</span>
-      <p style="margin:0; color:var(--text-secondary);">${escapeHtml(w.survivalMode)}</p>
+      <div style="display:flex; flex-wrap:wrap; gap: 0.6rem; margin-top: 1.35rem;">
+        <button class="card-btn" id="modal-load-left" type="button">Compare in Side A</button>
+        <button class="card-btn" id="modal-load-right" type="button">Compare in Side B</button>
+      </div>
     `;
 
+    document.getElementById("modal-load-left").addEventListener("click", () => {
+      closeModal();
+      setComparisonWork("left", w.id, true);
+    });
+
+    document.getElementById("modal-load-right").addEventListener("click", () => {
+      closeModal();
+      setComparisonWork("right", w.id, true);
+    });
+
     modal.classList.add("open");
+    document.getElementById("modal-close-btn").focus();
   }
 
   function closeModal() {
-    document.getElementById("work-modal").classList.remove("open");
+    const modal = document.getElementById("work-modal");
+    if (!modal.classList.contains("open")) return;
+    modal.classList.remove("open");
+    if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
+      state.lastFocusedEl.focus();
+    }
+  }
+
+  /* 9. Active Navigation Scroll-Spy ("You Are Here" per Steve Krug) */
+  function initScrollSpy() {
+    const sections = ["pathways", "theory", "comparator", "modules", "bibliography"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
+
+    if (!("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            navLinks.forEach((link) => {
+              if (link.getAttribute("href") === `#${id}`) {
+                link.setAttribute("aria-current", "location");
+              } else {
+                link.removeAttribute("aria-current");
+              }
+            });
+          }
+        });
+      },
+      { rootMargin: "-25% 0px -60% 0px", threshold: 0 }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
   }
 
   /* Wire Global Controls */
@@ -513,15 +641,30 @@
       renderWorksGrid();
     });
 
+    document.getElementById("reset-filters-btn").addEventListener("click", () => {
+      state.pathwayFilter = "all";
+      state.moduleFilter = "all";
+      state.searchQuery = "";
+      searchEl.value = "";
+      syncFilterChips();
+      renderPathwayBanners();
+      renderWorksGrid();
+    });
+
     document.getElementById("comp-select-left").addEventListener("change", (e) => {
-      state.compLeft = e.target.value;
-      state.compSynthesis = buildDynamicSynthesis(state.compLeft, state.compRight);
-      renderComparator();
+      setComparisonWork("left", e.target.value, false);
     });
 
     document.getElementById("comp-select-right").addEventListener("change", (e) => {
-      state.compRight = e.target.value;
+      setComparisonWork("right", e.target.value, false);
+    });
+
+    document.getElementById("swap-comp-btn").addEventListener("click", () => {
+      const tmp = state.compLeft;
+      state.compLeft = state.compRight;
+      state.compRight = tmp;
       state.compSynthesis = buildDynamicSynthesis(state.compLeft, state.compRight);
+      renderWorksGrid();
       renderComparator();
     });
 
@@ -529,7 +672,9 @@
       btn.addEventListener("click", () => {
         state.bibFilter = btn.getAttribute("data-bib-chip");
         document.querySelectorAll("[data-bib-chip]").forEach((b) => {
-          b.classList.toggle("active", b.getAttribute("data-bib-chip") === state.bibFilter);
+          const active = b.getAttribute("data-bib-chip") === state.bibFilter;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
         });
         renderWorksCited();
       });
@@ -545,7 +690,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    renderHypothesis();
+    initTheme();
+    renderResearchArc();
     renderPathwayBanners();
     renderTheorySection();
     renderWorksGrid();
@@ -553,5 +699,6 @@
     renderModuleMatrix();
     renderWorksCited();
     initEvents();
+    initScrollSpy();
   });
 })();
