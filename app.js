@@ -89,6 +89,8 @@
     const countEl = document.getElementById("stories-count");
     const gridEl = document.getElementById("stories-grid");
     const nextBtn = document.getElementById("next-theme-btn");
+    const bottomShowAllBtn = document.getElementById("bottom-show-all-btn");
+    const progressTextEl = document.getElementById("progress-callout-text");
 
     const currentTheme = DATA.themes.find((t) => t.id === state.activeTheme) || DATA.themes[0];
     const q = state.searchQuery.trim().toLowerCase();
@@ -143,6 +145,11 @@
       `;
       nextBtn.textContent = "Continue to Step 3: Compare Two Stories ↓";
       nextBtn.setAttribute("data-next-target", "go-compare");
+      progressTextEl.innerHTML = `
+        <strong>Showing ${q ? "matching search results" : "all 17 primary course works across Modules 1–4"}.</strong>
+        <span>Scroll down to Step 3 to compare any two stories side by side, or return to the 3-theme guided view.</span>
+      `;
+      bottomShowAllBtn.textContent = "Return to 3-theme guided view";
     } else {
       explainerEl.style.setProperty("--active-color", currentTheme.colorVar);
       explainerEl.classList.add("has-visual");
@@ -165,6 +172,23 @@
       `;
       nextBtn.textContent = currentTheme.nextLabel;
       nextBtn.setAttribute("data-next-target", currentTheme.nextId);
+      if (currentTheme.id === "p1") {
+        progressTextEl.innerHTML = `
+          <strong>You are viewing Theme 1 of 3 (5 of 17 course works).</strong>
+          <span>Click below to continue to Theme 2 (7 works) and Theme 3 (6 works), or view all 17 stories on one page:</span>
+        `;
+      } else if (currentTheme.id === "p2") {
+        progressTextEl.innerHTML = `
+          <strong>You are viewing Theme 2 of 3 (7 course works).</strong>
+          <span>One theme left! Click below to see Theme 3 (6 works on how communities survive), or view all 17 stories at once:</span>
+        `;
+      } else {
+        progressTextEl.innerHTML = `
+          <strong>You are viewing Theme 3 of 3 (final theme).</strong>
+          <span>Next, head down to Step 3 to compare any two works side by side, or view all 17 stories together:</span>
+        `;
+      }
+      bottomShowAllBtn.textContent = "Or show all 17 works on one page";
     }
 
     showAllBtn.setAttribute("aria-pressed", String(state.showAllStories));
@@ -212,7 +236,10 @@
                 </div>
 
                 <details class="story-details">
-                  <summary>Show power, tech &amp; survival breakdown</summary>
+                  <summary>
+                    <span class="summary-closed">+ Click for threat, tech &amp; survival notes</span>
+                    <span class="summary-open">− Hide threat, tech &amp; survival notes</span>
+                  </summary>
                   <div class="story-details-list">
                     <div><strong>What’s the threat?</strong> ${escapeHtml(w.threat)}</div>
                     <div><strong>Tech or magic:</strong> ${escapeHtml(w.techOrMagic)}</div>
@@ -424,7 +451,23 @@
   function initEvents() {
     document.getElementById("show-all-btn").addEventListener("click", () => {
       state.showAllStories = !state.showAllStories;
+      if (!state.showAllStories) {
+        state.searchQuery = "";
+        document.getElementById("story-search").value = "";
+      }
       renderThemesSection();
+    });
+
+    document.getElementById("bottom-show-all-btn").addEventListener("click", () => {
+      if (state.showAllStories || state.searchQuery.trim() !== "") {
+        state.showAllStories = false;
+        state.searchQuery = "";
+        document.getElementById("story-search").value = "";
+      } else {
+        state.showAllStories = true;
+      }
+      renderThemesSection();
+      document.getElementById("theme-tabs").scrollIntoView({ behavior: "smooth" });
     });
 
     const searchInput = document.getElementById("story-search");

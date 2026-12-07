@@ -103,7 +103,7 @@
 
         <div class="roadmap-bar">
           <p>
-            <strong>How to use this site:</strong> Step through the <strong>3 themes</strong> below in order, then test any two stories side by side in the comparator.
+            <strong>How to read this site:</strong> Scroll straight down from Step 1 to Step 5. In Step 2, click through <strong>Themes 1, 2, and 3</strong> (or show all 17 works at once), then compare any two stories side by side in Step 3.
           </p>
           <a class="btn-primary" href="#step-themes">Start with Theme 1 ↓</a>
         </div>
@@ -119,6 +119,7 @@
           Instead of dumping all seventeen works onto one giant wall, click through the three themes below in order (5 to 7 works per theme) to see how the argument builds.
         </p>
 
+        <p class="helper-prompt">Click each numbered theme box below in order (1 → 2 → 3):</p>
         <div class="theme-tabs" id="theme-tabs" role="tablist" aria-label="Three project themes"></div>
 
         <div class="theme-explainer" id="theme-explainer" aria-live="polite"></div>
@@ -141,10 +142,16 @@
 
         <div class="stories-grid" id="stories-grid"></div>
 
-        <div class="next-theme-row">
-          <button class="btn-primary" id="next-theme-btn" data-next-target="p2" type="button">
-            Next: Theme 2 (Control From the Inside) →
-          </button>
+        <div class="theme-progress-callout" id="theme-progress-callout">
+          <div class="progress-callout-text" id="progress-callout-text"></div>
+          <div class="progress-callout-actions">
+            <button class="btn-primary" id="next-theme-btn" data-next-target="p2" type="button">
+              Next: Open Theme 2 (7 Works) →
+            </button>
+            <button class="secondary-pill" id="bottom-show-all-btn" type="button">
+              Or show all 17 works on one page
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -158,8 +165,10 @@
           Click one of my six favorite matchups below, or use the two dropdown menus to pick any two works from the class and compare them directly.
         </p>
 
+        <p class="helper-prompt">Option A: Click any ready-made pair below to load a comparison right away:</p>
         <div class="matchup-pills" id="matchup-pills" role="group" aria-label="Ready-made story matchups"></div>
 
+        <p class="helper-prompt">Option B: Or pick any two works from these dropdown lists:</p>
         <div class="picker-grid">
           <div class="picker-box">
             <label for="select-story-1">Story 1 (left card)</label>

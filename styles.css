@@ -434,6 +434,13 @@ h2 {
   background: var(--accent-hover);
 }
 
+.helper-prompt {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.6rem;
+}
+
 /* STEP 2: Guided 3-Theme Switcher (One Focused Theme at a Time!) */
 .theme-tabs {
   display: grid;
@@ -714,19 +721,44 @@ h2 {
   color: var(--text-primary);
 }
 
-/* Inline Expandable Breakdown (<details> — Zero Disorienting Popups!) */
+/* Inline Expandable Breakdown (<details> — Styled Like an Obvious Button!) */
 .story-details {
-  margin-top: 0.75rem;
-  border-top: 1px solid var(--border);
-  padding-top: 0.65rem;
+  margin-top: 0.85rem;
 }
 
 .story-details summary {
-  font-size: 0.86rem;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--accent);
   cursor: pointer;
-  padding: 0.25rem 0;
+  padding: 0.42rem 0.8rem;
+  min-height: 36px;
+}
+
+.story-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.story-details summary:hover {
+  border-color: var(--accent);
+}
+
+.story-details .summary-open {
+  display: none;
+}
+
+.story-details[open] .summary-closed {
+  display: none;
+}
+
+.story-details[open] .summary-open {
+  display: inline;
 }
 
 .story-details-list {
@@ -768,10 +800,42 @@ h2 {
   color: var(--accent);
 }
 
-.next-theme-row {
+.theme-progress-callout {
   margin-top: 1.75rem;
+  background: var(--bg-card);
+  border: 2px solid var(--border-accent);
+  border-radius: 14px;
+  padding: 1.25rem 1.4rem;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.15rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow);
+}
+
+.progress-callout-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.progress-callout-text strong {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  color: var(--text-primary);
+}
+
+.progress-callout-text span {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.progress-callout-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
 }
 
 /* STEP 3: Foolproof Side-by-Side Story Comparison */
