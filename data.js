@@ -12,6 +12,11 @@ window.SLC105_DATA = {
       colorVar: "var(--p1-color)",
       tintVar: "var(--p1-tint)",
       textVar: "var(--p1-text)",
+      image: "theme-1-outsiders.webp",
+      imageAlt:
+        "Editorial illustration of an offshore oil rig above Lagos waves and a glowing swordfish swimming below toward the pipeline.",
+      imageCaption:
+        "Visual motif: Foreign offshore oil rigs above Lagos waters contrasted with Nnedi Okorafor’s swordfish healing the ocean below.",
       bigTakeaway:
         "Even when outsiders arrive from the sky or across the ocean, the real harm usually comes from oil companies poisoning the land, colonial borders splitting communities apart, or governments willing to trade their own citizens away.",
       theoryConnection:
@@ -28,6 +33,11 @@ window.SLC105_DATA = {
       colorVar: "var(--p2-color)",
       tintVar: "var(--p2-tint)",
       textVar: "var(--p2-text)",
+      image: "theme-2-surveillance.webp",
+      imageAlt:
+        "Editorial illustration of a walled palace tower topped with radar dishes on the left and a glowing handheld mirror framed by forest leaves on the right.",
+      imageCaption:
+        "Visual motif: King Ato IV’s palace radar dishes and neural networks contrasted with Ebah Ya’s mirror and forest refuge.",
       bigTakeaway:
         "This was the biggest surprise in my research: across all four modules, the harshest cruelty often comes from local rulers and domestic institutions. Futuristic brain implants and engineered languages update older colonial tools like ID cards and classroom punishments.",
       theoryConnection:
@@ -44,6 +54,11 @@ window.SLC105_DATA = {
       colorVar: "var(--p3-color)",
       tintVar: "var(--p3-tint)",
       textVar: "var(--p3-text)",
+      image: "theme-3-survival.webp",
+      imageAlt:
+        "Editorial illustration of an organic teal dome house among sprouting golden seeds, a praying mantis on a leaf, and a brass saxophone sending golden soundwaves into a starry sky.",
+      imageCaption:
+        "Visual motif: Dilman Dila’s living Blue House, praying-mantis DNA archives, and cosmic jazz diplomacy.",
       bigTakeaway:
         "Nobody in these stories wins by building a bigger bomb than their oppressor. Instead, communities outlast empires by sharing music and hospitality, holding onto ancestral memory, protecting local seeds, and walking away from corrupt power.",
       theoryConnection:

@@ -25,6 +25,29 @@
     p3: "Theme 3 · Surviving Through Culture & Memory"
   };
 
+  const themeSvgIcons = {
+    p1: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M12 3v9"/><path d="M8 7l4-4 4 4"/><path d="M2 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>`,
+    p2: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.8"/></svg>`,
+    p3: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-5 3.5-9 8-10-1 5.5-4 9-8 10z"/><path d="M12 21c0-4.5-3-8-7-9 .8 4.8 3.5 8 7 9z"/><circle cx="12" cy="6" r="2.5"/></svg>`
+  };
+
+  const scholarSvgIcons = {
+    rieder: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>`,
+    sarr: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"/><path d="M5.2 5.2l2.8 2.8"/><path d="M18.8 5.2l-2.8 2.8"/><path d="M4 14h16"/><path d="M8 14a4 4 0 0 1 8 0"/><path d="M7 18h10"/></svg>`,
+    hanchey: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.2 8a4 4 0 0 1 0 8c-2.2 0-4-2-6.2-4-2.2-2-4-4-6.2-4a4 4 0 0 0 0 8c2.2 0 4-2 6.2-4 2.2-2 4-4 6.2-4z"/></svg>`,
+    rollefson: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>`
+  };
+
+  function getMediumIcon(medium) {
+    if (medium.includes("Film")) {
+      return `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>`;
+    }
+    if (medium.includes("Novel") || medium.includes("Novella")) {
+      return `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>`;
+    }
+    return `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+  }
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -83,7 +106,10 @@
             data-theme-id="${t.id}"
             type="button"
           >
-            <span class="tab-step">${escapeHtml(t.stepNum)}</span>
+            <span class="tab-top-row">
+              <span class="tab-step">${escapeHtml(t.stepNum)}</span>
+              <span class="tab-svg">${themeSvgIcons[t.id] || ""}</span>
+            </span>
             <strong>${escapeHtml(t.shortTitle)}</strong>
             <small>${escapeHtml(t.modules)}</small>
           </button>
@@ -94,20 +120,48 @@
     // 2. Render plain-English explanation banner for the active theme
     if (state.showAllStories || q !== "") {
       explainerEl.style.setProperty("--active-color", "var(--accent)");
+      explainerEl.classList.remove("has-visual");
       explainerEl.innerHTML = `
-        <h3>All 17 course stories and film (Modules 1–4)</h3>
-        <p class="theme-takeaway">
-          Viewing works across all three themes at once. Click Theme 1, Theme 2, or Theme 3 above anytime to return to the step-by-step guided view.
-        </p>
+        <div class="explainer-copy">
+          <h3>All 17 course stories and film (Modules 1–4)</h3>
+          <p class="theme-takeaway">
+            Viewing works across all three themes at once. Click any theme illustration or tab to return to the guided step-by-step view:
+          </p>
+          <div class="mini-visual-strip">
+            ${DATA.themes
+              .map(
+                (t) => `
+              <button class="mini-visual-card" data-jump-theme="${t.id}" type="button">
+                <img src="${escapeHtml(t.image)}" alt="${escapeHtml(t.imageAlt)}" width="280" height="150" loading="lazy">
+                <span>${escapeHtml(t.shortTitle)}</span>
+              </button>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
       `;
       nextBtn.textContent = "Continue to Step 3: Compare Two Stories ↓";
       nextBtn.setAttribute("data-next-target", "go-compare");
     } else {
       explainerEl.style.setProperty("--active-color", currentTheme.colorVar);
+      explainerEl.classList.add("has-visual");
       explainerEl.innerHTML = `
-        <h3>${escapeHtml(currentTheme.stepNum)}: ${escapeHtml(currentTheme.title)}</h3>
-        <p class="theme-takeaway">${escapeHtml(currentTheme.bigTakeaway)}</p>
-        <p class="theme-theory"><strong>Research tie-in:</strong> ${escapeHtml(currentTheme.theoryConnection)}</p>
+        <div class="explainer-copy">
+          <h3>${escapeHtml(currentTheme.stepNum)}: ${escapeHtml(currentTheme.title)}</h3>
+          <p class="theme-takeaway">${escapeHtml(currentTheme.bigTakeaway)}</p>
+          <p class="theme-theory"><strong>Research tie-in:</strong> ${escapeHtml(currentTheme.theoryConnection)}</p>
+        </div>
+        <figure class="theme-visual-frame">
+          <img
+            src="${escapeHtml(currentTheme.image)}"
+            alt="${escapeHtml(currentTheme.imageAlt)}"
+            width="1120"
+            height="600"
+            loading="lazy"
+          >
+          <figcaption>${escapeHtml(currentTheme.imageCaption)}</figcaption>
+        </figure>
       `;
       nextBtn.textContent = currentTheme.nextLabel;
       nextBtn.setAttribute("data-next-target", currentTheme.nextId);
@@ -147,7 +201,7 @@
             <article class="story-card" style="--story-color: ${accent}">
               <div>
                 <div class="story-meta">
-                  <span>Module ${w.module} · ${escapeHtml(w.medium)} · ${escapeHtml(themeBadge)}</span>
+                  <span class="story-meta-left">${getMediumIcon(w.medium)} Module ${w.module} · ${escapeHtml(w.medium)} · ${escapeHtml(themeBadge)}</span>
                   <span>${escapeHtml(w.pageCite)}</span>
                 </div>
                 <h4>${escapeHtml(w.title)}</h4>
@@ -182,6 +236,16 @@
     tabsEl.querySelectorAll("[data-theme-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeTheme = btn.getAttribute("data-theme-id");
+        state.showAllStories = false;
+        state.searchQuery = "";
+        document.getElementById("story-search").value = "";
+        renderThemesSection();
+      });
+    });
+
+    explainerEl.querySelectorAll("[data-jump-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeTheme = btn.getAttribute("data-jump-theme");
         state.showAllStories = false;
         state.searchQuery = "";
         document.getElementById("story-search").value = "";
@@ -307,7 +371,10 @@
       .map(
         (t) => `
         <article class="scholar-card">
-          <span class="scholar-cite">${escapeHtml(t.citation)}</span>
+          <div class="scholar-top-row">
+            <span class="scholar-cite">${escapeHtml(t.citation)}</span>
+            <span class="scholar-icon">${scholarSvgIcons[t.id] || ""}</span>
+          </div>
           <h3>${escapeHtml(t.name)}</h3>
           <p class="scholar-idea">${escapeHtml(t.oneLineIdea)}</p>
           <p class="scholar-body">${escapeHtml(t.howIUsedIt)}</p>
