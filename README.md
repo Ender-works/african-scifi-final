@@ -16,3 +16,5 @@ Interactive Option B comparative website connecting seventeen primary stories an
 - **Four Critical Lenses:** Filter and highlight works connected to John Rieder (2005), Felwine Sarr (*Afrotopia*, 2019), Jenna Hanchey (2024), and J. Griffith Rollefson (2013).
 - **Side-by-Side Comparator:** Accessible semantic `<table>` comparing any two course works across power, tech/magic, vulnerability, survival, and page-cited evidence.
 - **Readable & Accessible Layout:** Constrained `65ch` reading columns, Dark and Light reading themes, keyboard skip link, active section tracking, and full mobile responsiveness.
+
+
