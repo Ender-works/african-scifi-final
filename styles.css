@@ -110,6 +110,7 @@ html {
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -1074,6 +1075,7 @@ h1,
 /* MLA Works Cited */
 .bib-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.65rem;
 }
 
@@ -1090,11 +1092,15 @@ h1,
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .bib-text {
   flex: 1;
+  min-width: 0;
   max-inline-size: 74ch;
+  overflow-wrap: anywhere;
 }
 
 .copy-cite-btn {
